@@ -6,6 +6,76 @@ SealSign находит печати (`0 — stamp`) и подписи (`1 — s
 
 ## Первый запуск
 
+### Локальная проверка страницы
+
+Для запуска SealSign без переносимой сборки на Windows x64 нужны исходный
+код, Python и два файла модели E01 от команды. Приложение работает на CPU.
+
+#### 1. Скачайте проект и установите Python
+
+1. На странице репозитория в GitHub нажмите **Code → Download ZIP**. Распакуйте
+   исходники. Откройте папку, где лежат `README.md` и каталог `src`.
+2. Если у вас ещё нет Python 3.11, скачайте **Windows installer (64-bit)**
+   и установите Python с включённым **Python Launcher**. [Установщик Python 3.11.9](https://www.python.org/downloads/release/python-3119/)
+3. В адресной строке Проводника, открытого в папке проекта, введите
+   `powershell` и нажмите **Enter**.
+
+#### 2. Установите зависимости
+
+Вставляйте команды в PowerShell по одной и дождитесь завершения каждой.
+Для первой установки требуется интернет. Первая строка должна вывести
+версию Python 3.11. Загрузка пакета PyTorch размером около 216 МБ может
+занять несколько минут.
+
+```powershell
+py -3.11 --version
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install ultralytics==8.3.228 Pillow==13.0.0 --index-url https://pypi.org/simple
+```
+
+Если PowerShell не распознаёт `py`, проверьте, что при установке Python
+включён **Python Launcher**, затем откройте новое окно PowerShell.
+
+#### 3. Добавьте модель E01
+
+Получите у команды `model.pt` и `manifest.json`. Создайте внутри проекта
+папки `artifacts`, `s05-runs` и `bundle-v1`, одну внутри другой. Положите оба
+файла в `bundle-v1`.
+
+```text
+SealSign-main/
+├── README.md
+├── src/
+└── artifacts/
+    └── s05-runs/
+        └── bundle-v1/
+            ├── model.pt
+            └── manifest.json
+```
+
+[Описание пакета E01 и SHA-256 весов](docs/23-reproduce.md#пакет-весов-и-разметки)
+
+#### 4. Запустите SealSign
+
+В том же PowerShell выполните команды ниже. При следующих запусках
+достаточно открыть PowerShell в папке проекта и повторить этот шаг.
+
+```powershell
+$env:PYTHONPATH = Join-Path (Get-Location) 'src'
+$env:YOLO_OFFLINE = 'true'
+.\.venv\Scripts\python.exe -m sealsign demo --port 8765
+```
+
+Дождитесь строки `SealSign: http://127.0.0.1:8765/`, откройте
+[локальную страницу SealSign](http://127.0.0.1:8765/) в браузере
+и [проверьте встроенный пример](#проверка-первого-изображения).
+Оставьте PowerShell открытым на время работы. Для остановки нажмите
+**Ctrl+C** в этом окне.
+
+Если при запуске указано, что `manifest.json` не найден, проверьте положение
+файлов по шагу 3 и убедитесь, что PowerShell открыт в папке с `README.md`.
+
 ### Переносимая сборка для Windows x64
 
 Для демонстрации получите у команды готовый архив `SealSign-Windows-x64.zip`.
@@ -44,29 +114,6 @@ SealSign находит печати (`0 — stamp`) и подписи (`1 — s
 
 [Как выглядит результат на примере](reports/examples/s05-synthetic.png) ·
 [Пример JSON](reports/examples/s05-synthetic.json)
-
-### Локальная проверка страницы
-
-Этот способ подходит для запуска из исходного кода на Windows.
-
-1. Откройте папку проекта с `README.md` и каталогом `scripts`. Подготовьте в ней
-   окружение `.venv` с Python 3.11 или 3.12, Ultralytics 8.3.228, PyTorch 2.7.1,
-   Torchvision 0.22.1 и Pillow 13.0.0. Для демо подходят CPU-сборки PyTorch и
-   Torchvision. Сборки CUDA 12.8 указаны в [зависимостях обучения](requirements-s05.txt).
-2. Получите у команды `SealSign-weights-and-metadata.zip`. Распакуйте пакет в
-   папку `artifacts` внутри проекта и убедитесь, что в
-   `artifacts/s05-runs/bundle-v1/` лежат `model.pt` и `manifest.json`.
-   [Описание пакета и контрольные суммы](docs/23-reproduce.md#пакет-весов-и-разметки)
-3. Откройте PowerShell в папке проекта и выполните команду.
-
-```powershell
-.\scripts\start-demo.ps1 -NoBrowser
-```
-
-Откройте [локальную страницу SealSign](http://127.0.0.1:8765/) и выполните
-[проверку первого изображения](#проверка-первого-изображения). Если страница
-недоступна, проверьте `artifacts/demo/server-8765-errors.log`. Чтобы остановить
-сервер, завершите в Диспетчере задач процесс с PID, который показала команда.
 
 ## Результаты экспериментов
 
