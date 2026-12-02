@@ -8,6 +8,7 @@ __pycache__/
 .pytest_cache/
 /data/
 artifacts/
+SealSign-Windows-x64/
 runs/
 *.zip
 *.pt
