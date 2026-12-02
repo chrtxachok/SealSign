@@ -8,73 +8,36 @@ SealSign находит печати (`0 — stamp`) и подписи (`1 — s
 
 ### Локальная проверка страницы
 
-Для запуска SealSign без переносимой сборки на Windows x64 нужны исходный
-код, Python и два файла модели E01 от команды. Приложение работает на CPU.
+Для запуска SealSign из исходников на Windows x64 достаточно Python и
+интернета при первом запуске. Приложение работает на CPU.
 
-#### 1. Скачайте проект и установите Python
-
-1. На странице репозитория в GitHub нажмите **Code → Download ZIP**. Распакуйте
-   исходники. Откройте папку, где лежат `README.md` и каталог `src`.
-2. Если у вас ещё нет Python 3.11, скачайте **Windows installer (64-bit)**
-   и установите Python с включённым **Python Launcher**. [Установщик Python 3.11.9](https://www.python.org/downloads/release/python-3119/)
+1. На GitHub нажмите **Code → Download ZIP** и распакуйте исходники.
+   Если у вас установлен Git, можно выполнить `git clone https://github.com/chrtxachok/SealSign.git`.
+   Откройте папку с `README.md`.
+2. Если у вас ещё нет 64-битного Python 3.11 или 3.12, скачайте
+   **Windows installer (64-bit)** и установите Python с включённым
+   **Python Launcher**. [Установщик Python 3.11.9](https://www.python.org/downloads/release/python-3119/)
 3. В адресной строке Проводника, открытого в папке проекта, введите
-   `powershell` и нажмите **Enter**.
-
-#### 2. Установите зависимости
-
-Вставляйте команды в PowerShell по одной и дождитесь завершения каждой.
-Для первой установки требуется интернет. Первая строка должна вывести
-версию Python 3.11. Загрузка пакета PyTorch размером около 216 МБ может
-занять несколько минут.
+   `powershell` и нажмите **Enter**. Выполните команду.
 
 ```powershell
-py -3.11 --version
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install ultralytics==8.3.228 Pillow==13.0.0 --index-url https://pypi.org/simple
+py -3.11 scripts/run_demo.py
 ```
+
+Если у вас установлен Python 3.12, используйте `py -3.12 scripts/run_demo.py`.
+
+При первом запуске SealSign установит CPU-зависимости, скачает модель E01
+из [релиза](https://github.com/chrtxachok/SealSign/releases/tag/model-e01-v1),
+проверит SHA-256 обоих файлов и откроет браузер. Загрузка PyTorch занимает
+около 216 МБ. При следующих запусках команда использует локальное окружение и
+скачанную модель.
+
+Если браузер не открылся, скопируйте из PowerShell адрес, начинающийся с
+`http://127.0.0.1:`. [Проверьте встроенный пример](#проверка-первого-изображения).
+Оставьте окно PowerShell открытым. Для остановки нажмите **Ctrl+C**.
 
 Если PowerShell не распознаёт `py`, проверьте, что при установке Python
 включён **Python Launcher**, затем откройте новое окно PowerShell.
-
-#### 3. Добавьте модель E01
-
-Получите у команды `model.pt` и `manifest.json`. Создайте внутри проекта
-папки `artifacts`, `s05-runs` и `bundle-v1`, одну внутри другой. Положите оба
-файла в `bundle-v1`.
-
-```text
-SealSign-main/
-├── README.md
-├── src/
-└── artifacts/
-    └── s05-runs/
-        └── bundle-v1/
-            ├── model.pt
-            └── manifest.json
-```
-
-[Описание пакета E01 и SHA-256 весов](docs/23-reproduce.md#пакет-весов-и-разметки)
-
-#### 4. Запустите SealSign
-
-В том же PowerShell выполните команды ниже. При следующих запусках
-достаточно открыть PowerShell в папке проекта и повторить этот шаг.
-
-```powershell
-$env:PYTHONPATH = Join-Path (Get-Location) 'src'
-$env:YOLO_OFFLINE = 'true'
-.\.venv\Scripts\python.exe -m sealsign demo --port 8765
-```
-
-Дождитесь строки `SealSign: http://127.0.0.1:8765/`, откройте
-[локальную страницу SealSign](http://127.0.0.1:8765/) в браузере
-и [проверьте встроенный пример](#проверка-первого-изображения).
-Оставьте PowerShell открытым на время работы. Для остановки нажмите
-**Ctrl+C** в этом окне.
-
-Если при запуске указано, что `manifest.json` не найден, проверьте положение
-файлов по шагу 3 и убедитесь, что PowerShell открыт в папке с `README.md`.
 
 ### Переносимая сборка для Windows x64
 
@@ -171,7 +134,13 @@ E01 выбран по наибольшему mAP50–95 на val — 0,4475. В�
 ## Код и проверки
 
 - [Общий модуль инференса](src/sealsign/inference.py) и [схема результата](schemas/prediction.schema.json).
-- [Локальный интерфейс](src/sealsign/demo.py) и [сценарий запуска](scripts/start-demo.ps1).
+- [Локальный интерфейс](src/sealsign/demo.py) и [сценарий установки и запуска](scripts/run_demo.py).
 - [Автоматические проверки](.github/workflows/ci.yml) и [журнал проекта](templates/implementation-status.md).
 - [Исходное задание](docs/00-source.md), [правила разметки](docs/03-data-annotation.md) и
   [проектные решения](docs/08-decisions.md).
+
+## Лицензия
+
+Код SealSign и модель E01 распространяются по [AGPL-3.0](LICENSE).
+Для использованных датасетов и исходных документов применяются условия
+их правообладателей. [Лицензия Ultralytics YOLO](https://www.ultralytics.com/license)

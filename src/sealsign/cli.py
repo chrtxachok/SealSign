@@ -35,14 +35,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     configure_logging(args.log_level)
     if args.command == "demo":
-        from sealsign.demo import serve
+        from sealsign.model_release import default_bundle
         from sealsign.paths import RuntimePaths
 
-        bundle = args.bundle or RuntimePaths.from_env().artifacts / "s05-runs" / "bundle-v1"
         try:
+            from sealsign.demo import serve
+
+            bundle = args.bundle or default_bundle(RuntimePaths.from_env().artifacts)
             serve(bundle, args.port, args.open)
         except ModuleNotFoundError as exc:
-            parser.error(f"Установите зависимости из requirements-s05.txt ({exc.name}).")
+            parser.error(f"Не хватает пакета {exc.name}. См. инструкцию запуска в README.")
         except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
             parser.error(str(exc))
         return 0
